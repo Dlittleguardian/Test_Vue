@@ -423,7 +423,7 @@ const bubbleStyles = computed(() =>
 function bubbleClass(isActive: boolean): string {
   if (props.solid) {
     return isActive
-      ? 'bg-(--fill) border-[3px] border-white shadow-[0_0_0_6px_var(--solid-ring),0_22px_48px_var(--solid-glow-strong)]'
+      ? 'bg-(--fill) border-[1.5px] border-transparent outline-none shadow-[0_0_0_6px_var(--solid-ring),0_22px_48px_var(--solid-glow-strong)]'
       : 'bg-(--fill) border-[1.5px] border-[#FFFFFF99] shadow-[0_12px_28px_var(--solid-glow)]'
   }
   return isActive
@@ -503,7 +503,7 @@ const liveText = computed(() => {
           {{ s.count }}
         </span>
         <span
-          class="pointer-events-none absolute top-[calc(100%+6px)] left-1/2 -translate-x-1/2 rounded-full px-[9px] py-[3px] text-[11px] leading-[normal] font-semibold tracking-[0.05em] whitespace-nowrap text-(--ink) uppercase"
+          class="pointer-events-none absolute top-[calc(100%+12px)] left-1/2 -translate-x-1/2 rounded-full px-[9px] py-[3px] text-[11px] leading-[normal] font-semibold tracking-[0.05em] whitespace-nowrap text-(--ink) uppercase"
           :class="{ 'bg-white': i === active }"
         >
           {{ s.name }}
