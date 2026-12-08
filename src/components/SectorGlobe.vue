@@ -16,6 +16,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Sector } from '../data/sectors'
 import SectorIcon from './SectorIcon.vue'
+import { solidFill } from '../lib/color'
 import {
   DEG, IDENTITY, addNorm, apply, cross, fibonacciSphere, multiply, norm, orthonormalize,
   rotation, seededRandom, turnToFront, type Mat3, type Vec3,
@@ -34,15 +35,18 @@ const props = withDefaults(
     idleDelay?: number
     /** Number of decorative background bubbles. */
     backgroundCount?: number
+    /** Globe radius (px) on the 640px design stage. */
+    radius?: number
+    /** Solid colour bubbles (white count) instead of the glassy gradient. */
+    solid?: boolean
   }>(),
-  { maxBubble: 138, minBubble: 50, idleSpeed: 3, idleDelay: 3000, backgroundCount: 30 },
+  { maxBubble: 138, minBubble: 50, idleSpeed: 3, idleDelay: 3000, backgroundCount: 30, radius: 224, solid: false },
 )
 
 const emit = defineEmits<{ change: [index: number] }>()
 
 const STAGE = 640 // design size; the stage is scaled down to fit narrower containers
 const CENTER = STAGE / 2
-const RADIUS = 224
 const PERSPECTIVE = 1000
 const DRAG_DEG_PER_PX = 0.32
 const DRAG_THRESHOLD = 5
@@ -180,15 +184,16 @@ function render() {
     active.value = front
     emit('change', front)
   }
+  const radius = props.radius
   for (let k = 0; k < n; k++) {
     const el = bubbleEls[k]
     if (!el) continue
     const dir = t === null ? homes.value[k] : addNorm(homes.value[k], drift(k, t))
     const v = apply(sim.M, dir)
-    const z = v[2] * RADIUS
+    const z = v[2] * radius
     const s = PERSPECTIVE / (PERSPECTIVE - z)
-    const x = CENTER + v[0] * RADIUS * s
-    const y = CENTER + v[1] * RADIUS * s
+    const x = CENTER + v[0] * radius * s
+    const y = CENTER + v[1] * radius * s
     const scale = s
     el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`
     el.style.zIndex = String(300 + Math.round(z))
@@ -378,22 +383,52 @@ watch(
   { flush: 'post' },
 )
 
-function bubbleStyle(s: Sector, i: number): Record<string, string> {
-  const d = sizes.value[i]
-  const base = s.colors.base
-  return {
-    width: `${d}px`,
-    height: `${d}px`,
-    '--base': base,
-    '--ink': s.colors.ink,
-    '--tint': s.colors.tint,
-    '--line': `${base}66`,
-    '--glow': `${base}1C`,
-    '--glow-strong': `${base}40`,
-    '--halo': `${base}24`,
-    '--tile': `${Math.round(d * 0.38)}px`,
-    '--count-size': `${Math.max(12, Math.round(d * 0.2))}px`,
+// Design-option props (size, radius, background bubbles, fill) only restyle the globe:
+// no remount and no orientation reset, so a spin or drift carries on where it was.
+watch(
+  () => props.backgroundCount,
+  (count) => { particleEls.length = Math.min(particleEls.length, count) },
+)
+watch(
+  () => [props.maxBubble, props.minBubble, props.radius, props.backgroundCount, props.solid],
+  () => { render(); schedule() },
+  { flush: 'post' },
+)
+
+const bubbleStyles = computed(() =>
+  props.sectors.map((s, i) => {
+    const d = sizes.value[i]
+    const base = s.colors.base
+    return {
+      width: `${d}px`,
+      height: `${d}px`,
+      '--base': base,
+      '--ink': s.colors.ink,
+      '--tint': s.colors.tint,
+      '--fill': solidFill(base, s.colors.ink),
+      '--line': `${base}66`,
+      '--glow': `${base}1C`,
+      '--glow-strong': `${base}40`,
+      '--solid-glow': `${base}55`,
+      '--solid-ring': `${base}40`,
+      '--solid-glow-strong': `${base}80`,
+      '--halo': `${base}24`,
+      '--tile': `${Math.round(d * 0.38)}px`,
+      '--count-size': `${Math.max(12, Math.round(d * 0.2))}px`,
+    } as Record<string, string>
+  }),
+)
+
+/** Fill, border and shadow for one bubble: glassy (default) or solid, front or not. */
+function bubbleClass(isActive: boolean): string {
+  if (props.solid) {
+    return isActive
+      ? 'bg-(--fill) border-[3px] border-white shadow-[0_0_0_6px_var(--solid-ring),0_22px_48px_var(--solid-glow-strong)]'
+      : 'bg-(--fill) border-[1.5px] border-[#FFFFFF99] shadow-[0_12px_28px_var(--solid-glow)]'
   }
+  return isActive
+    ? 'bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,var(--tint)_78%)] border-[1.5px] border-(--base) shadow-[0_14px_34px_var(--glow-strong)]'
+    : 'bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,var(--tint)_78%)] border-[1.5px] border-(--line) shadow-[0_10px_24px_var(--glow)]'
 }
 
 const liveText = computed(() => {
@@ -445,13 +480,9 @@ const liveText = computed(() => {
         :ref="(el) => { bubbleEls[i] = el as HTMLElement | null }"
         type="button"
         tabindex="-1"
-        class="absolute top-0 left-0 flex cursor-pointer flex-col items-center justify-center gap-[3px] rounded-full border-[1.5px] bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,var(--tint)_78%)] p-0 will-change-transform transition-[box-shadow,border-color] duration-300"
-        :class="
-          i === active
-            ? 'border-(--base) shadow-[0_14px_34px_var(--glow-strong)]'
-            : 'border-(--line) shadow-[0_10px_24px_var(--glow)]'
-        "
-        :style="bubbleStyle(s, i)"
+        class="absolute top-0 left-0 flex cursor-pointer flex-col items-center justify-center gap-[3px] rounded-full p-0 will-change-transform transition-[box-shadow,border-color] duration-300"
+        :class="bubbleClass(i === active)"
+        :style="bubbleStyles[i]"
         :aria-label="`${s.name}, ${s.count} startups`"
         @click="onBubbleClick(i)"
       >
@@ -465,7 +496,10 @@ const liveText = computed(() => {
         >
           <SectorIcon :name="s.icon" :color="s.colors.base" :size="Math.max(12, Math.round(sizes[i] * 0.2))" />
         </span>
-        <span class="pointer-events-none font-display text-(length:--count-size) leading-none font-extrabold text-(--ink)">
+        <span
+          class="pointer-events-none font-display text-(length:--count-size) leading-none font-extrabold"
+          :class="solid ? 'text-white' : 'text-(--ink)'"
+        >
           {{ s.count }}
         </span>
         <span

@@ -10,7 +10,15 @@ import SectorCard from './SectorCard.vue'
 
 export type Period = 'all' | '3m' | '6m' | '1y'
 
-const props = defineProps<{ sectors: Sector[] }>()
+const props = defineProps<{
+  sectors: Sector[]
+  /** Passed through to SectorGlobe; leave unset to use its defaults. */
+  maxBubble?: number
+  minBubble?: number
+  radius?: number
+  backgroundCount?: number
+  solid?: boolean
+}>()
 const emit = defineEmits<{ 'period-change': [period: Period] }>()
 
 const PERIODS: { id: Period; label: string }[] = [
@@ -69,6 +77,11 @@ const activeShare = computed(() => (activeSector.value ? shareOf(activeSector.va
       <SectorGlobe
         class="flex-[0_1_640px] max-[1100px]:flex-none"
         :sectors="sectors"
+        :max-bubble="maxBubble"
+        :min-bubble="minBubble"
+        :radius="radius"
+        :background-count="backgroundCount"
+        :solid="solid"
         @change="activeIndex = $event"
       />
       <SectorCard v-if="activeSector" :sector="activeSector" :share="activeShare" />
