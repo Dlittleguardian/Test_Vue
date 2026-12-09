@@ -423,8 +423,8 @@ const bubbleStyles = computed(() =>
 function bubbleClass(isActive: boolean): string {
   if (props.solid) {
     return isActive
-      ? 'bg-(--fill) border-[1.5px] border-transparent outline-none shadow-[0_0_0_6px_var(--solid-ring),0_22px_48px_var(--solid-glow-strong)]'
-      : 'bg-(--fill) border-[1.5px] border-[#FFFFFF99] shadow-[0_12px_28px_var(--solid-glow)]'
+      ? 'bg-(--fill) border-[1.5px] border-transparent outline-none shadow-[0_0_24px_3px_var(--solid-ring),0_0_64px_7px_var(--solid-glow-strong)]'
+      : 'bg-(--fill) border-[1.5px] border-[#FFFFFF99] shadow-[0_0_40px_2px_var(--solid-glow)]'
   }
   return isActive
     ? 'bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,var(--tint)_78%)] border-[1.5px] border-(--base) shadow-[0_14px_34px_var(--glow-strong)]'
@@ -488,7 +488,10 @@ const liveText = computed(() => {
       >
         <span
           v-if="i === active"
-          class="pointer-events-none absolute -inset-[18px] -z-1 animate-breathe rounded-full bg-[radial-gradient(circle,var(--halo)_55%,transparent_71%)] motion-reduce:animate-none"
+          class="pointer-events-none absolute -inset-[18px] -z-1 animate-breathe rounded-full motion-reduce:animate-none"
+          :class="solid
+            ? 'bg-[radial-gradient(circle,var(--halo)_35%,transparent_71%)] blur-md'
+            : 'bg-[radial-gradient(circle,var(--halo)_55%,transparent_71%)]'"
           aria-hidden="true"
         />
         <span

@@ -35,7 +35,7 @@ export function shareOf(sector: Sector, all: Sector[]): number {
  */
 export const SAMPLE_SECTORS: Sector[] = [
   {
-    key: 'fintech', name: 'Fintech', count: 50, icon: 'fintech',
+    key: 'fintech', name: 'Fintech', count: 51, icon: 'fintech',
     colors: { base: '#F7862A', ink: '#B9560C', tint: '#FFE6CF' },
     description: 'Strong demand for digital finance drives mobile payments, digital lending and wallets. Development partners and investors catalyse early-stage growth.',
   },
@@ -60,7 +60,7 @@ export const SAMPLE_SECTORS: Sector[] = [
     description: 'Learning platforms, community apps and creator tools for students and young professionals.',
   },
   {
-    key: 'ecom', name: 'E-commerce', count: 15, icon: 'ecom',
+    key: 'ecom', name: 'E-commerce', count: 18, icon: 'ecom',
     colors: { base: '#EE5A7D', ink: '#BE2F54', tint: '#FFDFE6' },
     description: 'Online marketplaces and social-commerce storefronts for local brands.',
   },
@@ -70,17 +70,17 @@ export const SAMPLE_SECTORS: Sector[] = [
     description: 'Delivery, fleet and last-mile services across Phnom Penh and the provinces.',
   },
   {
-    key: 'health', name: 'Health-tech', count: 12, icon: 'health',
+    key: 'health', name: 'Health-tech', count: 17, icon: 'health',
     colors: { base: '#5A63D8', ink: '#3C44B0', tint: '#E2E4FA' },
     description: 'Telemedicine, pharmacy and clinic-management platforms.',
   },
   {
-    key: 'media', name: 'Media & Ads', count: 11, icon: 'media',
+    key: 'media', name: 'Media & Ads', count: 31, icon: 'media',
     colors: { base: '#E5533D', ink: '#B2321E', tint: '#FDE0D9' },
     description: 'Digital media, ad-tech and content studios.',
   },
   {
-    key: 'other', name: 'Other', count: 100, icon: 'other',
+    key: 'other', name: 'Other', count: 80, icon: 'other',
     colors: { base: '#8A94A6', ink: '#566074', tint: '#E8EBF0' },
     description: 'Startups outside the main sectors, from clean energy to travel.',
   },

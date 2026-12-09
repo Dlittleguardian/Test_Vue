@@ -22,7 +22,7 @@ export interface DesignOption {
 export const DESIGN_OPTIONS: Record<DesignOptionId, DesignOption> = {
   '1': { label: 'Option 1', maxBubble: 150, minBubble: 54, radius: 228, backgroundCount: 0, solid: false },
   '2': { label: 'Option 2', maxBubble: 138, minBubble: 50, radius: 224, backgroundCount: 30, solid: false },
-  '3': { label: 'Option 3', maxBubble: 138, minBubble: 50, radius: 224, backgroundCount: 30, solid: true },
+  '3': { label: 'Option 3', maxBubble: 160, minBubble: 58, radius: 224, backgroundCount: 0, solid: true },
 }
 
 export const DEFAULT_DESIGN_OPTION: DesignOptionId = '2'
